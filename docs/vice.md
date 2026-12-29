@@ -13,7 +13,7 @@ pocketchip-x64
 ```
 
 Run `./build.sh --vice-only` on amd64 with Docker, curl and jq. This clears
-`debs/` and collects `debs/pocketchip-vice_3.11-1_armhf.deb`. The build
+`debs/` and collects `debs/pocketchip-vice_3.11-2_armhf.deb`. The build
 checks `dcache/vice/<digest>/` and the matching `deb-vice-<digest>` release
 before cross-compiling. The digest covers the files in `packaging/vice/`.
 

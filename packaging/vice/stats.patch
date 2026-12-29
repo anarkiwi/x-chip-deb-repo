@@ -17,13 +17,16 @@
 +        }
 +        skipped_updates = 0;
          next_measurement_index = 0;
-@@ -689,2 +697,12 @@
+@@ -689,2 +697,15 @@
 
 +    /* Drop late display updates while retaining the warp renderer's minimum cadence. */
-+    static tick_t last_render;
-+    tick_t late = now - sync_target_tick;
-+    if (!sync_reset && late < tick_per_second() && late >= ticks_per_frame &&
-+        now - last_render < warp_render_tick_interval) {
++    static tick_t last_render, offset;
++    tick_t late = now - sync_target_tick - offset;
++    if (sync_reset || late >= tick_per_second() || now - last_render >= warp_render_tick_interval) {
++        offset = now - sync_target_tick;
++        late = 0;
++    }
++    if (late >= ticks_per_frame) {
 +        skipped_updates++;
 +        return true;
 +    }
