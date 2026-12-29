@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/pocketchip"
+mkdir -p "$XDG_CONFIG_HOME"
+prefix=$(dirname "$(readlink -f "$0")")/..
+exec "$prefix/lib/pocketchip-vice/x64" \
+    +VICIIdsize -VICIIfilter 0 -VICIIfull +VICIIvsync \
+    -sidenginemodel fast -sound -sounddev alsa \
+    -soundarg default -soundrate 44100 -soundoutput 1 "$@"

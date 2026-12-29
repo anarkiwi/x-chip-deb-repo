@@ -13,4 +13,5 @@ PocketCHIP owners can opt into [Mesa for Lima](docs/mesa.md) by adding
 `mesa` after `main`. Other devices should use only `main`.
 
 Run `git submodule update --init --recursive` and `./build.sh` to build all
-packages with Docker. Use `./build.sh --mesa-only` for just the graphics stack.
+packages with Docker. Use `./build.sh --mesa-only` for the graphics stack or
+`./build.sh --vice-only` for [PocketCHIP VICE](docs/vice.md).

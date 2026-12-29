@@ -3,6 +3,32 @@ on: pull_request
 permissions:
   contents: read
 jobs:
+  vice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./build.sh --vice-only
+      - name: Verify PocketCHIP VICE package
+        run: |
+          deb=debs/pocketchip-vice_3.11-1_armhf.deb
+          test "$(printf '%s\n' debs/*)" = "$deb"
+          test "$(dpkg-deb -f "$deb" Package)" = pocketchip-vice
+          test "$(dpkg-deb -f "$deb" Version)" = 3.11-1
+          test "$(dpkg-deb -f "$deb" Architecture)" = armhf
+          dpkg-deb -f "$deb" Depends | grep -E '(^|, *)vice([ ,]|$)'
+          dpkg-deb -x "$deb" build
+          test -x build/usr/bin/pocketchip-x64
+          shellcheck -S warning build/usr/bin/pocketchip-x64
+          test ! -e build/usr/share/vice
+          bin=build/usr/lib/pocketchip-vice/x64
+          test -x "$bin"
+          readelf -h "$bin" | grep 'hard-float ABI'
+          readelf -d "$bin" | grep 'NEEDED.*libSDL2-2\.0\.so'
+          readelf -d "$bin" | grep 'NEEDED.*libasound\.so'
+          grep -aq '0: FastSID' "$bin"
+          grep -aq POCKETCHIP_VICE_STATS "$bin"
+          test -r build/usr/lib/pocketchip-vice/C64/sdl_sym.vkm
+          test -z "$(find build/usr -type f ! -name x64 ! -name pocketchip-x64 ! -name copyright ! -name 'sdl*.vkm' -print -quit)"
   mesa:
     runs-on: ubuntu-latest
     steps:
