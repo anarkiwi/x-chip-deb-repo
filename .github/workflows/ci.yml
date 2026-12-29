@@ -1,0 +1,19 @@
+name: Package checks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  mesa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck -S warning build.sh packaging/mesa/*.sh
+      - run: ./build.sh --mesa-only
+      - run: sudo apt-get update && sudo apt-get install -y reprepro
+      - name: Verify component isolation
+        run: |
+          sed -i '/^SignWith:/d' trixie/conf/distributions
+          reprepro -b trixie -C mesa includedeb trixie debs/mesa/*.deb
+          test "$(reprepro -b trixie -C mesa list trixie | wc -l)" -eq 5
+          test -z "$(reprepro -b trixie -C main list trixie)"
+          reprepro -b trixie check trixie

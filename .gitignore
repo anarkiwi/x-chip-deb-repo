@@ -12,3 +12,6 @@
 /packages/*.deb
 /packages/*.buildinfo
 /packages/*.changes
+
+/.claude/worktrees/
+/build/
