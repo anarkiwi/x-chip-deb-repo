@@ -1,0 +1,9 @@
+Package: pocketchip-vice
+Version: 3.11-1
+Architecture: armhf
+Section: contrib/otherosfs
+Priority: optional
+Maintainer: PocketCHIP maintainers <anarkiwi@users.noreply.github.com>
+Depends: vice, ${shlibs:Depends}
+Description: VICE x64 for the PocketCHIP Cortex-A8
+ SDL2 C64 emulator with shared ALSA audio. Requires local C64 ROMs.

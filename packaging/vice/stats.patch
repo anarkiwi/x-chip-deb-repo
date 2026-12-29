@@ -1,0 +1,32 @@
+--- a/src/vsync.c
++++ b/src/vsync.c
+@@ -398,2 +398,3 @@
+ static int measurement_count;
++static unsigned skipped_updates;
+ static int next_measurement_index;
+@@ -421,2 +422,3 @@
+     measurement_count = 0;
++    skipped_updates = 0;
+     next_measurement_index = 0;
+@@ -490,2 +492,8 @@
+     if (++next_measurement_index == MEASUREMENT_FRAME_WINDOW) {
++        if (getenv("POCKETCHIP_VICE_STATS") && frame_timespan_seconds > 0) {
++            fprintf(stderr, "VICE stats: %u frames, %.2f%% speed, %.2f emulated fps, %u late updates skipped\n",
++                    (unsigned)measurement_count, 100.0 * clock_delta_seconds / frame_timespan_seconds,
++                    measurement_count / frame_timespan_seconds, skipped_updates);
++        }
++        skipped_updates = 0;
+         next_measurement_index = 0;
+@@ -689,2 +697,12 @@
+
++    /* Drop late display updates while retaining the warp renderer's minimum cadence. */
++    static tick_t last_render;
++    tick_t late = now - sync_target_tick;
++    if (!sync_reset && late < tick_per_second() && late >= ticks_per_frame &&
++        now - last_render < warp_render_tick_interval) {
++        skipped_updates++;
++        return true;
++    }
++    last_render = now;
++
+     /* render this frame */

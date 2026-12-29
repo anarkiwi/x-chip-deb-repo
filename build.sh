@@ -175,8 +175,26 @@ build_mesa() {
     done
 }
 
+build_vice() {
+    local src=packaging/vice key slot deb=pocketchip-vice_3.11-1_armhf.deb
+    key=$(sha256sum "$src"/* | sha256sum | cut -c1-16)
+    slot="$DCACHE/vice/$key"
+    mkdir -p "$slot"
+    if [ ! -f "$slot/$deb" ]; then
+        if ! fetch_prebuilt "${PREBUILT_RELEASES:-anarkiwi/x-chip-deb-repo}" "deb-vice-$key" "$slot"; then
+            docker build --platform linux/amd64 --output "type=local,dest=$slot" "$src"
+        fi
+    fi
+    cp "$slot/$deb" "$DEBS/"
+}
+
+case "${1:-}" in
+    --mesa-only) build_mesa; exit 0 ;;
+    --vice-only) build_vice; exit 0 ;;
+esac
+
 build_mesa
-if [ "${1:-}" = --mesa-only ]; then exit 0; fi
+build_vice
 
 build_pkg x-chip-linux-deb kernel
 # for overrides, also comment out the one above to skip kernel

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+root=/pkg
+install -D src/x64 "$root/usr/lib/pocketchip-vice/x64"
+arm-linux-gnueabihf-strip "$root/usr/lib/pocketchip-vice/x64"
+install -D pocketchip-x64 "$root/usr/bin/pocketchip-x64"
+install -Dm644 -t "$root/usr/lib/pocketchip-vice/C64" data/C64/sdl*.vkm
+install -Dm644 COPYING "$root/usr/share/doc/pocketchip-vice/copyright"
+mkdir -p debian "$root/DEBIAN" /out
+printf "Source: pocketchip-vice\n\n" > debian/control
+cat control >> debian/control
+deps=$(DEB_HOST_ARCH=armhf dpkg-shlibdeps -O "$root/usr/lib/pocketchip-vice/x64")
+sed "s/\${shlibs:Depends}/${deps#*=}/" control > "$root/DEBIAN/control"
+dpkg-deb --root-owner-group --build "$root" /out
