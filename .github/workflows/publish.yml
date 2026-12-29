@@ -69,7 +69,8 @@ jobs:
       - name: Build the apt repo
         run: |
           cd trixie
-          reprepro -b . includedeb trixie ../debs/*.deb
+          reprepro -b . -C main includedeb trixie ../debs/*.deb
+          reprepro -b . -C mesa includedeb trixie ../debs/mesa/*.deb
           reprepro -b . list trixie
 
       - name: Assemble Pages site

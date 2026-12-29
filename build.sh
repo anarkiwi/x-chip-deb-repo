@@ -31,13 +31,13 @@ USERSPACE="chip-exit chip-power chip-hwtest chip-dt-overlays chip-configs chip-d
 
 USERSPACE_IMAGE_BUILT=
 
-# $1 = deb-src sources file; prints the version `apt-get source linux` resolves.
-debian_linux_version() {
+# $1 = deb-src sources file, $2 = Debian source package.
+debian_source_version() {
     local ver
     ver=$(docker run --rm -v "$PWD/$1:/etc/apt/sources.list.d/build.sources:ro" debian:trixie \
-        sh -c 'apt-get -qq --error-on=any update && apt-get source --print-uris linux' \
-        | sed -n "s/.* linux_\(.*\)\.dsc .*/\1/p")
-    [ -n "$ver" ] || { echo "ERROR: cannot resolve Debian linux source version" >&2; exit 1; }
+        sh -c 'apt-get -qq --error-on=any update && apt-get source --print-uris "$1"' sh "$2" \
+        | sed -n "s/.* ${2}_\(.*\)\.dsc .*/\1/p")
+    [ -n "$ver" ] || { echo "ERROR: cannot resolve Debian $2 source version" >&2; exit 1; }
     echo "$ver"
 }
 
@@ -51,7 +51,7 @@ fetch_prebuilt() {
     grep -q '^SHA256SUMS'$'\t' <<<"$assets" || return 1
     while IFS=$'\t' read -r name url; do curl -fsSL -o "$2/$name" "$url"; done <<<"$assets"
     if ! (cd "$2" && sha256sum -c --strict SHA256SUMS); then
-        rm -f "$2"/*
+        rm -f "${2:?}"/*
         return 1
     fi
     rm -f "$2/SHA256SUMS"
@@ -78,7 +78,7 @@ build_pkg() {
     # will fetch through the submodule's own build.sources, so a new Debian or
     # security upload rebuilds and an unchanged one hits the cache.
     if [ "$kind" = kernel ]; then
-        sha="${sha}-$(debian_linux_version "packages/$pkg/build.sources")"
+        sha="${sha}-$(debian_source_version "packages/$pkg/build.sources" linux)"
     fi
     slot="$DCACHE/$pkg/$sha"
 
@@ -113,7 +113,7 @@ build_pkg() {
             local control src out
             if [ -d "$overlay" ]; then
                 rm -rf "packages/$pkg/debian"
-                cp -r "$overlay" "packages/$pkg/debian"
+                cp -R "$overlay" "packages/$pkg/debian"
                 control="packages/$pkg/debian/control"
             else
                 control=$(find "packages/$pkg" -path '*/debian/control' -not -path '*/.git/*' | head -1)
@@ -157,6 +157,26 @@ build_pkg() {
 
     cp "$slot"/*.deb "$DEBS/"
 }
+
+build_mesa() {
+    local src=packaging/mesa version key slot pkg
+    version=$(debian_source_version "$src/build.sources" mesa)
+    key="$(sha256sum "$src"/* | sha256sum | cut -c1-16)-$version"
+    slot="$DCACHE/mesa/$key"
+    mkdir -p "$slot" "$DEBS/mesa"
+    if [ ! -f "$slot/mesa-libgallium_${version}+chip1_armhf.deb" ]; then
+        if ! fetch_prebuilt "${PREBUILT_RELEASES:-anarkiwi/x-chip-deb-repo}" "deb-mesa-$key" "$slot"; then
+            docker build --platform linux/amd64 --build-arg "MESA_VERSION=$version" \
+                --output "type=local,dest=$slot" "$src"
+        fi
+    fi
+    for pkg in libegl-mesa0 libgbm1 libgl1-mesa-dri libglx-mesa0 mesa-libgallium; do
+        cp "$slot/${pkg}_${version}+chip1_armhf.deb" "$DEBS/mesa/"
+    done
+}
+
+build_mesa
+if [ "${1:-}" = --mesa-only ]; then exit 0; fi
 
 build_pkg x-chip-linux-deb kernel
 # for overrides, also comment out the one above to skip kernel

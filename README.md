@@ -1,16 +1,16 @@
-
 # x-chip-deb-repo
 
-## details
+Signed Debian trixie armhf packages for CHIP and PocketCHIP.
 
-This repo will rebuild the debian repo in pages every time this job is triggered.
-That's mostly to account for github pages size limitations.
-
-## instrumentation
-
-```
-$ curl -fsSL https://anarkiwi.github.io/x-chip-deb-repo/trixie/public.key \
+```sh
+curl -fsSL https://anarkiwi.github.io/x-chip-deb-repo/trixie/public.key \
   | sudo tee /usr/share/keyrings/chip.asc >/dev/null
-$ echo 'deb [signed-by=/usr/share/keyrings/chip.asc] https://anarkiwi.github.io/x-chip-deb-repo/trixie trixie main' \
+echo 'deb [signed-by=/usr/share/keyrings/chip.asc] https://anarkiwi.github.io/x-chip-deb-repo/trixie trixie main' \
   | sudo tee /etc/apt/sources.list.d/chip.list
 ```
+
+PocketCHIP owners can opt into [Mesa for Lima](docs/mesa.md) by adding
+`mesa` after `main`. Other devices should use only `main`.
+
+Run `git submodule update --init --recursive` and `./build.sh` to build all
+packages with Docker. Use `./build.sh --mesa-only` for just the graphics stack.
