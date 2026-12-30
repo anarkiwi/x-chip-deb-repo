@@ -3,7 +3,28 @@ set -eu
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/pocketchip"
 mkdir -p "$XDG_CONFIG_HOME"
 prefix=$(dirname "$(readlink -f "$0")")/..
+drive=+drive8truedrive
+prg_mode=1
+previous=
+for arg do
+    if [ "$previous" = -autostartprgmode ]; then
+        prg_mode=$arg
+    fi
+    previous=$arg
+    image=${arg%:*}
+    case $image in
+        *.[gG][zZ]|*.[zZ]|*.[bB][zZ]2|*.[zZ][iI][pP]) image=${image%.*} ;;
+    esac
+    case $image in
+        -drive8idle|-8|-9|-10|-11|-8d1|-9d1|-10d1|-11d1|\
+        *.[dD]6[47]|*.[dD]71|*.[dD]8[012]|*.[dD]90|*.[dD][124][mM]|*.[dD][hH][dD]|\
+        *.[gG]64|*.[gG]71|*.[pPxX]64) drive=-drive8truedrive ;;
+    esac
+done
+if [ "$prg_mode" = 2 ]; then
+    drive=-drive8truedrive
+fi
 exec "$prefix/lib/pocketchip-vice/x64" \
     +VICIIdsize -VICIIfilter 0 -VICIIfull +VICIIvsync \
     -sidenginemodel fast -sound -sounddev alsa \
-    -soundarg default -soundrate 44100 -soundoutput 1 "$@"
+    -soundarg default -soundrate 44100 -soundoutput 1 "$drive" -autostartprgmode 1 "$@"
