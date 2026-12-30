@@ -13,11 +13,33 @@ pocketchip-x64
 ```
 
 Run `./build.sh --vice-only` on amd64 with Docker, curl and jq. This clears
-`debs/` and collects `debs/pocketchip-vice_3.11-2_armhf.deb`. The build
+`debs/` and collects `debs/pocketchip-vice_3.11-3_armhf.deb`. The build
 checks `dcache/vice/<digest>/` and the matching `deb-vice-<digest>` release
 before cross-compiling. The digest covers the files in `packaging/vice/`.
 
 Remove `pocketchip-vice` to return to Debian's emulator alone.
+
+## Starting programs
+
+Version 3.11-3 starts with hardware emulation of drive 8 off and loads
+standalone PRGs directly into RAM. The launcher enables hardware emulation
+for disk image names, disk attachment options, `-drive8idle` and PRG disk
+mode. Explicit VICE arguments follow the defaults and take precedence.
+
+```sh
+pocketchip-x64
+pocketchip-x64 -autostart standalone.prg
+pocketchip-x64 -autostart game.d64
+pocketchip-x64 -8 data.d64 -autostart loader.prg
+pocketchip-x64 -drive8truedrive -drive8idle 0
+```
+
+For a PRG that requires loading through a drive, use
+`-autostartprgmode 2`. For an image without a recognized disk suffix
+use `-8 filename` or `-drive8truedrive`. When attaching a disk later,
+enable true drive emulation for unit 8 in the F12 menu first. Use
+`+drive8truedrive` to force hardware emulation off. The launcher does
+not edit saved configuration files.
 
 ## Runtime
 
@@ -38,5 +60,7 @@ enables these counters.
 
 The [VICE 3.11 source](https://downloads.sourceforge.net/project/vice-emu/releases/vice-3.11.tar.gz)
 is pinned by SHA-256 in the [build recipe](../packaging/vice/Dockerfile).
-The [timing patch](../packaging/vice/stats.patch) applies to that release.
+The build applies the [timing patch](../packaging/vice/stats.patch) and
+a SHA-256 pinned [Revice drive patch](https://github.com/anarkiwi/revice/pull/27).
+The CPU skips drive dispatch while no drive needs instruction-level timing.
 No ROMs are installed by this package.

@@ -7,13 +7,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: shellcheck packaging/vice/pocketchip-x64 packaging/vice/test-launcher.sh
+      - run: packaging/vice/test-launcher.sh
       - run: ./build.sh --vice-only
       - name: Verify PocketCHIP VICE package
         run: |
-          deb=debs/pocketchip-vice_3.11-2_armhf.deb
+          deb=debs/pocketchip-vice_3.11-3_armhf.deb
           test "$(printf '%s\n' debs/*)" = "$deb"
           test "$(dpkg-deb -f "$deb" Package)" = pocketchip-vice
-          test "$(dpkg-deb -f "$deb" Version)" = 3.11-2
+          test "$(dpkg-deb -f "$deb" Version)" = 3.11-3
           test "$(dpkg-deb -f "$deb" Architecture)" = armhf
           dpkg-deb -f "$deb" Depends | grep -E '(^|, *)vice([ ,]|$)'
           dpkg-deb -x "$deb" build

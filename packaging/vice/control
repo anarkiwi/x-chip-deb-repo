@@ -1,5 +1,5 @@
 Package: pocketchip-vice
-Version: 3.11-2
+Version: 3.11-3
 Architecture: armhf
 Section: contrib/otherosfs
 Priority: optional

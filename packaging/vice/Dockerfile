@@ -14,6 +14,9 @@ RUN CXXFLAGS="$CFLAGS" ./configure --prefix=/usr --host=arm-linux-gnueabihf --bu
     --disable-html-docs --disable-dependency-tracking --disable-realdevice --without-pulse \
     --without-libcurl --without-libusb --without-residfp --with-fastsid
 RUN sed -i "s/^noinst_LIBRARIES = .*/noinst_LIBRARIES = libc64.a libc64stubs.a/" src/c64/Makefile
+RUN curl --retry 3 -fsSL https://raw.githubusercontent.com/anarkiwi/revice/6801ff2e14ba52405cbc21ae66ed3b208af57837/integration/vice/patches/mon-input/drive-cycle.patch -o drive-cycle.patch && \
+    echo '23feae0f17bc709bfc6059cede1794b3c974fe535761694177b2bf0ec0f410e4  drive-cycle.patch' | sha256sum -c - && \
+    patch -F0 -p1 < drive-cycle.patch
 RUN echo 'SUBDIRS := $(filter-out tools scpu64 c64dtv c128 vic20 pet plus4 cbm2 viciisc vdc crtc resid-dtv,$(SUBDIRS))' >> src/Makefile && make -C src bin_PROGRAMS= -j"$(nproc)"
 COPY stats.patch ./
 RUN patch -p1 < stats.patch && make -C src -j"$(nproc)" x64
