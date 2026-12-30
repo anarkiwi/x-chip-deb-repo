@@ -13,7 +13,7 @@ pocketchip-x64
 ```
 
 Run `./build.sh --vice-only` on amd64 with Docker, curl and jq. This clears
-`debs/` and collects `debs/pocketchip-vice_3.11-3_armhf.deb`. The build
+`debs/` and collects `debs/pocketchip-vice_3.11-4_armhf.deb`. The build
 checks `dcache/vice/<digest>/` and the matching `deb-vice-<digest>` release
 before cross-compiling. The digest covers the files in `packaging/vice/`.
 
@@ -21,7 +21,7 @@ Remove `pocketchip-vice` to return to Debian's emulator alone.
 
 ## Starting programs
 
-Version 3.11-3 starts with hardware emulation of drive 8 off and loads
+The launcher starts with hardware emulation of drive 8 off and loads
 standalone PRGs directly into RAM. The launcher enables hardware emulation
 for disk image names, disk attachment options, `-drive8idle` and PRG disk
 mode. Explicit VICE arguments follow the defaults and take precedence.
@@ -60,7 +60,11 @@ enables these counters.
 
 The [VICE 3.11 source](https://downloads.sourceforge.net/project/vice-emu/releases/vice-3.11.tar.gz)
 is pinned by SHA-256 in the [build recipe](../packaging/vice/Dockerfile).
+Version 3.11-4 uses GCC link-time optimization for the Cortex-A8.
 The build applies the [timing patch](../packaging/vice/stats.patch) and
-a SHA-256 pinned [Revice drive patch](https://github.com/anarkiwi/revice/pull/27).
+SHA-256 pinned Revice patches for [drive dispatch](https://github.com/anarkiwi/revice/pull/27)
+and [1541 rotation](https://github.com/anarkiwi/revice/pull/28).
 The CPU skips drive dispatch while no drive needs instruction-level timing.
+Simple disk images avoid redundant division at the default drive speed.
+See the [hardware comparisons](https://github.com/anarkiwi/revice/blob/main/integration/vice/pocketchip-next.md).
 No ROMs are installed by this package.

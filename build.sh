@@ -176,7 +176,7 @@ build_mesa() {
 }
 
 build_vice() {
-    local src=packaging/vice key slot deb=pocketchip-vice_3.11-3_armhf.deb
+    local src=packaging/vice key slot deb=pocketchip-vice_3.11-4_armhf.deb
     key=$(sha256sum "$src"/* | sha256sum | cut -c1-16)
     slot="$DCACHE/vice/$key"
     mkdir -p "$slot"

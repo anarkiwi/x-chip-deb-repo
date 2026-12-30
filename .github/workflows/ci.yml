@@ -12,10 +12,10 @@ jobs:
       - run: ./build.sh --vice-only
       - name: Verify PocketCHIP VICE package
         run: |
-          deb=debs/pocketchip-vice_3.11-3_armhf.deb
+          deb=debs/pocketchip-vice_3.11-4_armhf.deb
           test "$(printf '%s\n' debs/*)" = "$deb"
           test "$(dpkg-deb -f "$deb" Package)" = pocketchip-vice
-          test "$(dpkg-deb -f "$deb" Version)" = 3.11-3
+          test "$(dpkg-deb -f "$deb" Version)" = 3.11-4
           test "$(dpkg-deb -f "$deb" Architecture)" = armhf
           dpkg-deb -f "$deb" Depends | grep -E '(^|, *)vice([ ,]|$)'
           dpkg-deb -x "$deb" build
